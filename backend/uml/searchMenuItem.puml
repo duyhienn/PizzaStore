@@ -1,0 +1,28 @@
+@startuml SearchMenuItem
+skinparam style strictuml
+skinparam SequenceMessageAlignment center
+actor User
+
+participant Controller
+participant Services
+participant Database
+
+activate Controller
+User -> Controller: Search Products(query, filter)
+activate Services
+Controller -> Services: searchProducts(query, filter)
+Services -> Database: findProducts(query, filter)
+activate Database
+Database --> Services: List of Products / No Products Found
+deactivate Database
+alt No Products Found
+    Services --> Controller: Error: "No products found"
+    Controller --> User: Show Error Message
+else List of Products
+    Services --> Controller: Return List of Products
+    Controller --> User: Display List of Products
+end
+deactivate Services
+deactivate Controller
+
+@enduml

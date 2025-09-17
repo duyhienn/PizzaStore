@@ -1,0 +1,56 @@
+@startuml Authentication
+skinparam style strictuml
+skinparam SequenceMessageAlignment center
+actor User
+
+participant Controller
+participant Services
+participant Database
+
+User -> Controller: Register(email, password)
+activate Controller
+Controller -> Services: checkDuplicateEmail(email)
+activate Services
+Services -> Database: findUserByEmail(email)
+activate Database
+Database --> Services: Email exists / does not exist
+deactivate Database
+alt Email already exists
+    Services --> Controller: Error: "Email already registered"
+    Controller --> User: Show Error Message
+else Email is unique
+    Services -> Database: saveUser(email, password)
+    activate Database
+    Database --> Services: User Saved
+    deactivate Database
+    Services --> Controller: Success: "User registered"
+    Controller --> User: Show Success Message
+end
+deactivate Services
+deactivate Controller
+
+User -> Controller: Login(email, password)
+activate Controller
+Controller -> Services: authenticate(email, password)
+activate Services
+alt Authentication successful
+    Services -> Database: findUser(email)
+    activate Database
+    Database --> Services: User found
+    deactivate Database
+    alt User is active
+        Services --> Controller: Generate JWT Token
+        Controller --> User: Return JWT Token
+    else User is not active
+        Services --> Controller: Error: "User is not active"
+        Controller --> User: Show Error Message
+    end
+    deactivate Database
+else Authentication failed
+    Services --> Controller: Error: "Invalid credentials"
+    Controller --> User: Show Error Message
+end
+deactivate Services
+deactivate Controller
+
+@enduml

@@ -1,0 +1,3 @@
+import OrderStatusColorDescribe from '@/components/OrderStatusColorDescribe/OrderStatusColorDescribe'
+
+export default OrderStatusColorDescribe

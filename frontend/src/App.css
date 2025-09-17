@@ -1,0 +1,27 @@
+html {
+  scroll-behavior: smooth;
+}
+
+*::-webkit-scrollbar {
+  width: 8px; /* Độ rộng của thanh cuộn */
+  transition: background-color 0.3s ease; /* Thêm transition cho nền */
+}
+
+*::-webkit-scrollbar-track {
+  background: #f1f1f1; /* Màu nền thanh cuộn */
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #d3d3d3; /* Màu của thanh cuộn */
+  border-radius: 10px; /* Bo góc cho thanh cuộn */
+  transition: 'background' 2s ease; /* Thêm transition cho thumb */
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1; /* Màu khi hover */
+}
+
+/* Xóa mũi tên trên thanh cuộn */
+*::-webkit-scrollbar-button {
+  display: none; /* Ẩn các nút mũi tên */
+}

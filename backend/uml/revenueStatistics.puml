@@ -1,0 +1,58 @@
+@startuml RevenueStatistics
+skinparam style strictuml
+skinparam SequenceMessageAlignment center
+actor User as Admin
+
+participant Controller
+participant Services
+participant Database
+
+activate Controller
+Admin -> Controller: Request Dashboard Statistics
+
+alt Request Revenue
+    Controller -> Services: getRevenue()
+    activate Services
+    Services -> Database: calculateRevenue()
+    activate Database
+    Database --> Services: Revenue Amount
+    deactivate Database
+    Services --> Controller: Return Revenue
+    deactivate Services
+    Controller --> Admin: Display Revenue
+end
+
+alt Request Top Ordered Items
+    Controller -> Services: getTopOrderedItems()
+    activate Services
+    Services -> Database: getTopOrderedItems()
+    activate Database
+    Database --> Services: List of Top Ordered Items
+    deactivate Database
+    Services --> Controller: Return Top Ordered Items
+    deactivate Services
+    Controller --> Admin: Display Top Ordered Items
+end
+
+alt Request Both
+    Controller -> Services: getRevenue()
+    activate Services
+    Services -> Database: calculateRevenue()
+    activate Database
+    Database --> Services: Revenue Amount
+    deactivate Database
+    Services --> Controller: Return Revenue
+
+    Controller -> Services: getTopOrderedItems()
+    Services -> Database: getTopOrderedItems()
+    activate Database
+    Database --> Services: List of Top Ordered Items
+    deactivate Database
+    Services --> Controller: Return Top Ordered Items
+
+    Controller --> Admin: Display Revenue and Top Ordered Items
+    deactivate Services
+end
+
+deactivate Controller
+@enduml

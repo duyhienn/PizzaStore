@@ -1,0 +1,67 @@
+@startuml UpdateMenuItem
+skinparam style strictuml
+skinparam SequenceMessageAlignment center
+actor User
+
+participant Controller
+participant Services
+participant Database
+participant Storage
+
+User -> Controller: Update Menu Item(menuItemRequest, id)
+activate Controller
+Controller -> Services: Handle Update(menuItemRequest, id)
+activate Services
+
+Services -> Database: Validate MenuItem(id)
+activate Database
+Database --> Services: MenuItem Found
+deactivate Database
+
+alt Image Exists
+    Services -> Storage: Delete Old Image(oldImagePath)
+    activate Storage
+    Storage --> Services: Image Deleted
+    deactivate Storage
+
+    Services -> Storage: Store New Image(image)
+    activate Storage
+    Storage --> Services: New Image Path(imagePath)
+    deactivate Storage
+
+    Services -> Database: Update Image Path(imagePath)
+    activate Database
+    Database --> Services: Image Path Updated
+    deactivate Database
+else No Image
+    Services -> Database: Skip Image Update
+end
+
+alt Sizes Provided
+    Services -> Database: Process Sizes(menuItemRequest.sizes)
+    activate Database
+    loop For each size
+        Database --> Services: Create MenuItemSize(size_id, price)
+    end
+    deactivate Database
+else No Sizes
+    Services -> Database: Skip Size Processing
+end
+
+Services -> Database: Update MenuItem(updateData)
+activate Database
+Database --> Services: MenuItem Updated
+deactivate Database
+
+Services -> Database: Fetch MenuItem with Relationships(id)
+activate Database
+Database --> Services: Full MenuItem Data
+deactivate Database
+
+Services --> Controller: Return Updated Menu Item
+deactivate Services
+
+Controller --> User: Return Updated Menu Item
+deactivate Controller
+
+@enduml

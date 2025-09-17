@@ -1,0 +1,37 @@
+@startuml ManageOrder
+skinparam style strictuml
+skinparam SequenceMessageAlignment center
+actor Admin
+
+participant Controller
+participant Services
+participant Database
+
+Admin -> Controller: Update Order Status(orderId, newStatus)
+activate Controller
+Controller -> Services: validateOrder(orderId)
+activate Services
+alt Invalid Order ID
+    Services --> Controller: Error: "Invalid order ID"
+    Controller --> Admin: Show Error Message
+else Valid Order ID
+    Services -> Database: checkOrderStatus(orderId)
+    activate Database
+    Database --> Services: Current Order Status
+    deactivate Database
+    alt Current Status is Updatable
+        Services -> Database: updateOrderStatus(orderId, newStatus)
+        activate Database
+        Database --> Services: Order status updated
+        deactivate Database
+        Services --> Controller: Show Success Message
+        Controller --> Admin: Show Success Message
+    else Current Status not Updatable
+        Services --> Controller: Error: "Order status cannot be updated"
+        Controller --> Admin: Show Error Message
+    end
+end
+deactivate Services
+deactivate Controller
+
+@enduml

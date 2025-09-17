@@ -1,0 +1,42 @@
+@startuml Order
+skinparam style strictuml
+skinparam SequenceMessageAlignment center
+actor User
+
+participant Controller
+participant Services
+participant PaymentGateway
+participant Database
+
+User -> Controller: Create Order(items, paymentDetails)
+activate Controller
+Controller -> Services: validateOrder(items)
+activate Services
+Services -> Database: checkProductAvailability(items)
+activate Database
+Database --> Services: Products available / not available
+deactivate Database
+alt Products not available
+    Services --> Controller: Error: "Some products are not available"
+    Controller --> User: Show Error Message
+else Products available
+    Services -> PaymentGateway: processPayment(paymentDetails)
+    activate PaymentGateway
+    PaymentGateway --> Services: Payment Successful / Failed
+    deactivate PaymentGateway
+    alt Payment successful
+        Services -> Database: saveOrder(items, paymentDetails)
+        activate Database
+        Database --> Services: Order Saved
+        deactivate Database
+        Services --> Controller: Success: "Order placed"
+        Controller --> User: Show Success Message
+    else Payment failed
+        Services --> Controller: Error: "Payment failed"
+        Controller --> User: Show Error Message
+    end
+end
+deactivate Services
+deactivate Controller
+
+@enduml

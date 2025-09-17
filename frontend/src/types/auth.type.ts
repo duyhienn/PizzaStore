@@ -1,0 +1,15 @@
+import { User } from './user.type'
+import { SuccessResponse } from './utils.type'
+
+export type AuthResponse = SuccessResponse<{
+  access_token: string
+  refresh_token: string
+  expire_refresh_token: number
+  token_type: string
+  expires_in: number
+  user: User
+}>
+
+export type RefreshTokenResponse = SuccessResponse<{
+  access_token: string
+}>

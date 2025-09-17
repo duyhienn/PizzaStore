@@ -1,0 +1,28 @@
+@startuml AddMenuItem
+skinparam style strictuml
+skinparam SequenceMessageAlignment center
+actor Admin
+
+participant Controller
+participant Services
+participant Database
+
+Admin -> Controller: Create MenuItem(itemDetails)
+activate Controller
+Controller -> Services: validateItem(itemDetails)
+activate Services
+alt Invalid Item Details
+    Services --> Controller: Error: "Invalid item details"
+    Controller --> Admin: Show Error Message
+else Valid Item Details
+    Services -> Database: addMenuItem(itemDetails)
+    activate Database
+    Database --> Services: MenuItem added
+    deactivate Database
+    Services --> Controller: Show Success Message
+    Controller --> Admin: Show Success Message
+end
+deactivate Services
+deactivate Controller
+
+@enduml

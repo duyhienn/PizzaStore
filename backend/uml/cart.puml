@@ -1,0 +1,107 @@
+@startuml Cart
+skinparam style strictuml
+skinparam SequenceMessageAlignment center
+actor User
+
+participant Controller
+participant Services
+participant Database
+
+User -> Controller: Add to Cart(productId, quantity)
+activate Controller
+Controller -> Services: validateProduct(productId)
+activate Services
+Services -> Database: checkProductAvailability(productId)
+activate Database
+Database --> Services: Product available / not available
+deactivate Database
+alt Product not available
+    Services --> Controller: Error: "Product not available"
+    Controller --> User: Show Error Message
+else Product available
+    Services -> Database: Add Product to Cart
+    activate Database
+    Database --> Services: Product added
+    deactivate Database
+    Services --> Controller: Show Success Message
+    Controller --> User: Show Success Message
+end
+deactivate Services
+deactivate Controller
+
+User -> Controller: Update Cart(productId, action, quantity)
+activate Controller
+Controller -> Services: checkProductInCart(productId)
+activate Services
+Services -> Database: checkProductInCart
+activate Database
+Database --> Services: Product in cart or not
+deactivate Database
+
+alt Product not in Cart
+    Services --> Controller: Error: "Product not in cart"
+    Controller --> User: Show Error Message
+else Product in Cart
+    Services -> Database: checkProductAvailability(productId)
+    activate Database
+    Database --> Services: Product available / not available
+    deactivate Database
+    alt Product not available
+        Services --> Controller: Error: "Product no longer available"
+        Controller --> User: Show Error Message
+    else Product available
+        alt Action is Increase
+            Services -> Database: Update Quantity (Increase)
+            activate Database
+            Database --> Services: Quantity updated
+            deactivate Database
+            Services --> Controller: Show Success Message
+            Controller --> User: Show Success Message
+        else Action is Decrease
+            alt Quantity > 1
+                Services -> Database: Update Quantity (Decrease)
+                activate Database
+                Database --> Services: Quantity updated
+                deactivate Database
+                Services --> Controller: Show Success Message
+                Controller --> User: Show Success Message
+            else Quantity == 1
+                Services -> Database: Remove Product from Cart
+                activate Database
+                Database --> Services: Product removed
+                deactivate Database
+                Services --> Controller: Show Success Message
+                Controller --> User: Show Success Message
+            end
+        else Action is Remove
+            Services -> Database: Remove Product from Cart
+            activate Database
+            Database --> Services: Product removed
+            deactivate Database
+            Services --> Controller: Show Success Message
+            Controller --> User: Show Success Message
+        end
+    end
+end
+deactivate Services
+deactivate Controller
+
+User -> Controller: Delete from Cart(productId)
+activate Controller
+Controller -> Services: checkProductInCart(productId)
+activate Services
+alt Product not in Cart
+    Services --> Controller: Error: "Product not in cart"
+    Controller --> User: Show Error Message
+else Product in Cart
+    Services -> Database: Remove Product from Cart
+    activate Database
+    Database --> Services: Product removed
+    deactivate Database
+    Services --> Controller: Show Success Message
+    Controller --> User: Show Success Message
+end
+deactivate Services
+deactivate Controller
+
+@enduml
